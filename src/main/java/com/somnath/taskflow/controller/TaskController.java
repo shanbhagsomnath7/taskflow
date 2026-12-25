@@ -1,7 +1,10 @@
 package com.somnath.taskflow.controller;
 
-import com.somnath.taskflow.model.Task;
-import com.somnath.taskflow.repository.TaskRepository;
+import com.somnath.taskflow.dto.ApiResponse;
+import com.somnath.taskflow.dto.TaskRequest;
+import com.somnath.taskflow.dto.TaskResponse;
+import com.somnath.taskflow.service.TaskService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,23 +17,39 @@ import java.util.List;
 @RequiredArgsConstructor
 public class TaskController {
 
-    private final TaskRepository taskRepository;
-
-    @GetMapping
-    public List<Task> getAllTasks() {
-        return taskRepository.findAll();
-    }
+    private final TaskService taskService;
 
     @PostMapping
-    public ResponseEntity<Task> createTask(@RequestBody Task task) {
-        Task savedTask = taskRepository.save(task);
-        return ResponseEntity.status(HttpStatus.CREATED).body(savedTask);
+    public ResponseEntity<ApiResponse<TaskResponse>> createTask(@Valid @RequestBody TaskRequest request) {
+        TaskResponse response = taskService.createTask(request);
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(ApiResponse.success("Task created successfully", response));
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<Task> getTaskById(@PathVariable Long id) {
-        return taskRepository.findById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    @GetMapping
+    public ResponseEntity<ApiResponse<List<TaskResponse>>> getAllTasks() {
+        List<TaskResponse> tasks = taskService.getAllTasks();
+        return ResponseEntity.ok(ApiResponse.success("Tasks fetched successfully", tasks));
+    }
+
+    @GetMapping("/{taskId}")
+    public ResponseEntity<ApiResponse<TaskResponse>> getTaskById(@PathVariable Long taskId) {
+        TaskResponse task = taskService.getTaskById(taskId);
+        return ResponseEntity.ok(ApiResponse.success("Task fetched successfully", task));
+    }
+
+    @PutMapping("/{taskId}")
+    public ResponseEntity<ApiResponse<TaskResponse>> updateTask(
+            @PathVariable Long taskId,
+            @Valid @RequestBody TaskRequest request) {
+        TaskResponse updated = taskService.updateTask(taskId, request);
+        return ResponseEntity.ok(ApiResponse.success("Task updated successfully", updated));
+    }
+
+    @DeleteMapping("/{taskId}")
+    public ResponseEntity<ApiResponse<Object>> deleteTask(@PathVariable Long taskId) {
+        taskService.deleteTask(taskId);
+        return ResponseEntity.ok(ApiResponse.success("Task deleted successfully", null));
     }
 }

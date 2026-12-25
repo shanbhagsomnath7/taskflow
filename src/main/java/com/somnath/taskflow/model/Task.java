@@ -5,17 +5,29 @@ import lombok.*;
 
 @Entity
 @Table(name = "tasks")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class Task {
+@Builder
+public class Task extends AuditEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @Column(name = "task_id")
+    private Long taskId;
 
-    @Column(nullable = false)
+    @Column(name = "title", nullable = false, unique = true, length = 100)
     private String title;
 
-    private String status = "PENDING";
+    @Column(name = "description", length = 500)
+    private String description;
+
+    @Builder.Default
+    @Column(name = "completed", nullable = false)
+    private Boolean completed = false;
+
+    @Builder.Default
+    @Column(name = "is_delete", nullable = false)
+    private Boolean isDelete = false;
 }
